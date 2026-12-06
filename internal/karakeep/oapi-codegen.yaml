@@ -3,3 +3,11 @@ output: client.gen.go
 generate:
   models: true
   client: true
+output-options:
+  # oapi-codegen 2.9 drops omitempty on nullable fields, so a nil pointer in a
+  # PATCH body would be sent as null and clear that field on the server.
+  # Keep omitempty on every optional field, as before 2.9.
+  struct-tags:
+    tags:
+      - name: json
+        template: '{{.FieldName}}{{if or .OmitEmpty .IsOptional}},omitempty{{end}}{{if .OmitZero}},omitzero{{end}}'
